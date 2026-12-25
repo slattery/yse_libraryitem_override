@@ -1,0 +1,7 @@
+name: 'YSE LibraryItem Override test'
+type: module
+description: 'Behaviors that show which settings a paragraph is displayed with.'
+package: Testing
+core_version_requirement: '>=11'
+dependencies:
+  - yse_libraryitem_override:yse_libraryitem_override
