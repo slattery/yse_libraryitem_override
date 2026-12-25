@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\paragraphs\ParagraphInterface;
+use Drupal\paragraphs_library\LibraryItemInterface;
 
 /**
  * Implements hook_entity_view_mode_alter().
@@ -26,10 +27,9 @@ function yse_libraryitem_override_entity_view_mode_alter(string &$view_mode, Ent
     return;
   }
 
-  foreach ($entity->getParagraphType()->getEnabledBehaviorPlugins() as $plugin) {
-    if ($plugin->getPluginId() === 'paragraphs_viewmode_behavior' && method_exists($plugin, 'entityViewModeAlter')) {
-      $plugin->entityViewModeAlter($view_mode, $stored, []);
-    }
+  $view_mode_plugin = $entity->getParagraphType()->getEnabledBehaviorPlugins()['paragraphs_viewmode_behavior'] ?? NULL;
+  if ($view_mode_plugin && method_exists($view_mode_plugin, 'entityViewModeAlter')) {
+    $view_mode_plugin->entityViewModeAlter($view_mode, $stored, []);
   }
 
   // This replaces all stored settings; they are not merged. The change is not
@@ -53,6 +53,7 @@ function _yse_libraryitem_override_stored_paragraph(ParagraphInterface $paragrap
     || !array_key_exists('yse_libraryitem_override', $paragraph->getParagraphType()->getEnabledBehaviorPlugins())) {
     return NULL;
   }
-  $stored = $paragraph->get('field_reusable_paragraph')->entity?->get('paragraphs')->entity;
+  $item = $paragraph->get('field_reusable_paragraph')->entity;
+  $stored = $item instanceof LibraryItemInterface ? $item->get('paragraphs')->entity : NULL;
   return $stored instanceof ParagraphInterface ? $stored : NULL;
 }

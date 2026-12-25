@@ -7,6 +7,7 @@ namespace Drupal\Tests\yse_libraryitem_override\Kernel;
 use Drupal\Core\Entity\Entity\EntityFormDisplay;
 use Drupal\Core\Form\FormState;
 use Drupal\paragraphs\Entity\ParagraphsType;
+use Drupal\paragraphs\ParagraphInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -67,7 +68,9 @@ class BehaviorTest extends OverrideTestBase {
     $this->resetEntities();
     $page = $manager->getStorage('node')->load($page->id());
     $this->assertSame('New title', $page->label());
-    $settings = $page->get('field_paragraphs')->entity->getAllBehaviorSettings();
+    $paragraph = $page->get('field_paragraphs')->entity;
+    $this->assertInstanceOf(ParagraphInterface::class, $paragraph);
+    $settings = $paragraph->getAllBehaviorSettings();
     $this->assertSame(['style' => 'changed'], $settings['test_style']);
     $this->assertSame(['from_library-changed', 'text-changed'], $this->getStyles($this->renderEntity($page)));
   }
