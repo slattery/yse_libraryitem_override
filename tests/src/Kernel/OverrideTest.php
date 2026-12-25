@@ -35,9 +35,9 @@ class OverrideTest extends OverrideTestBase {
   }
 
   /**
-   * Tests a paragraph on which the checkbox is not checked.
+   * Tests a paragraph without the "override" setting of older versions.
    */
-  public function testCheckboxNotChecked(): void {
+  public function testWithoutOldSetting(): void {
     $item = $this->createLibraryItem(['test_style' => ['style' => 'stored']]);
     $page = $this->createPage([$this->createFromLibrary($item, ['test_style' => ['style' => 'local']], FALSE)]);
     $this->resetEntities();
