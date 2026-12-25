@@ -2,6 +2,6 @@ paragraphs.behavior.settings.yse_libraryitem_override:
   type: paragraphs.behavior.settings_base
   label: 'YSE LibraryItem Override Settings'
   mapping:
-    behavior_override:
+    override_behavior:
       type: boolean
       label: 'Override Stored Behaviors?'
