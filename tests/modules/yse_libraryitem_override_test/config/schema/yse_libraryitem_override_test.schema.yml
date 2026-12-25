@@ -1,0 +1,6 @@
+paragraphs.behavior.settings.paragraphs_viewmode_behavior:
+  type: paragraphs.behavior.settings_base
+  mapping:
+    override_mode:
+      type: string
+      label: 'View mode to override'

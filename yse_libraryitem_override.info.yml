@@ -1,8 +1,9 @@
 name: 'YSE LibraryItem Override'
+type: module
+description: 'Shows library items with the behavior settings chosen on the page, instead of the stored ones.'
 package: 'YSE Web Operations'
-core_version_requirement: '^9 || ^10'
+version: v3.0.0
+core_version_requirement: ^11.5
 dependencies:
   - paragraphs:paragraphs
-description: 'Plugin to override paragraph behavior options when options are set on a from_library type paragraph.'
-type: module
-version: v1.3.0
+  - paragraphs:paragraphs_library

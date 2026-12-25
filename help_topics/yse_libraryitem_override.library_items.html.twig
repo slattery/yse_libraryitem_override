@@ -1,0 +1,20 @@
+---
+label: 'Changing how a library item looks on a page'
+top_level: true
+---
+<h2>{% trans %}Goal{% endtrans %}</h2>
+<p>{% trans %}Show a paragraph from the library with a different style or view mode on one page, without changing the library item.{% endtrans %}</p>
+<h2>{% trans %}Setting up the paragraph type{% endtrans %}</h2>
+<ol>
+  <li>{% trans %}Go to <em>Structure</em> &gt; <em>Paragraphs types</em> and edit <em>From library</em>.{% endtrans %}</li>
+  <li>{% trans %}Under <em>Behaviors</em>, enable <em>YSE LibraryItem Override</em>, and the behaviors editors can choose settings for.{% endtrans %}</li>
+  <li>{% trans %}Enable the same behaviors on the paragraph types that are stored in the library. Settings have no effect on types that do not use them.{% endtrans %}</li>
+</ol>
+<h2>{% trans %}Choosing the settings on a page{% endtrans %}</h2>
+<ol>
+  <li>{% trans %}Edit the page and find the <em>From library</em> paragraph.{% endtrans %}</li>
+  <li>{% trans %}Open its <em>Behavior</em> tab and choose the settings.{% endtrans %}</li>
+  <li>{% trans %}Save the page.{% endtrans %}</li>
+</ol>
+<p>{% trans %}The settings on the page replace all stored behavior settings of the library item, including those you leave empty.{% endtrans %}</p>
+<p>{% trans %}Avoid showing the same library item twice on a page with different settings: both copies get the settings of the last one.{% endtrans %}</p>

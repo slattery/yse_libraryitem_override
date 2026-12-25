@@ -1,61 +1,59 @@
 <?php
 
+/**
+ * @file
+ * Shows library items with the behavior settings chosen on the page.
+ */
+
+declare(strict_types=1);
+
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Render\BubbleableMetadata;
-use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\paragraphs\ParagraphInterface;
-use Drupal\Component\Utility\Html;
+use Drupal\paragraphs_library\LibraryItemInterface;
 
 /**
- * Implements hook_help().
+ * Implements hook_entity_view_mode_alter().
+ *
+ * This runs before Paragraphs Library replaces the content of the "From
+ * library" paragraph with the stored paragraph, so the stored paragraph is
+ * displayed with the settings it gets here.
  */
-function yse_libraryitem_override_help($route_name, RouteMatchInterface $route_match) {
-  if ($route_name == 'help.page.yse_libraryitem_override') {
-    $text = file_get_contents(__DIR__ . '/README.md');
-    if (!Drupal::moduleHandler()->moduleExists('markdown')) {
-      return '<pre>' . $text . '</pre>';
-    }
-    else {
-      /** @var \Drupal\markdown\PluginManager\ParserManagerInterface $parser_manager */
-      $parser_manager = \Drupal::service('plugin.manager.markdown.parser');
-      $parser = $parser_manager->getDefaultParser([
-        'render_strategy' => ['type' => 'none'],
-      ]);
-      return $parser->parse($text);
-    }
+function yse_libraryitem_override_entity_view_mode_alter(string &$view_mode, EntityInterface $entity): void {
+  if (!$entity instanceof ParagraphInterface) {
+    return;
   }
-  return NULL;
-}
-
-//TODO these could be plugins w base in case we don't want to write all the settings all the time.
-
-function yse_libraryitem_override_entity_view_mode_alter(&$view_mode, EntityInterface $entity) {
-
-  if (!isApplicable($entity)) {
+  $stored = _yse_libraryitem_override_stored_paragraph($entity);
+  if (!$stored) {
     return;
   }
 
-  $paragraph_type_obj = $entity->getParagraphType();
-  foreach ($paragraph_type_obj->getEnabledBehaviorPlugins() as $plugin) {
-    if ($plugin->getPluginId() == 'paragraphs_viewmode_behavior') {
-      /* @var \Drupal\paragraphs\Plugin\ParagraphsBehavior\ParagraphsViewModeBehavior $plugin */
-      $plugin->entityViewModeAlter($view_mode, $entity->field_reusable_paragraph->entity->paragraphs->entity);
-    }
+  $view_mode_plugin = $entity->getParagraphType()->getEnabledBehaviorPlugins()['paragraphs_viewmode_behavior'] ?? NULL;
+  if ($view_mode_plugin && method_exists($view_mode_plugin, 'entityViewModeAlter')) {
+    $view_mode_plugin->entityViewModeAlter($view_mode, $stored, []);
   }
 
-  /* @var \Drupal\paragraphs\ParagraphInterface $stored_para */
-  $stored_para = $entity->field_reusable_paragraph->entity->paragraphs->entity;
-  $local_settings = $entity->getAllBehaviorSettings();
-
-  //TODO: might want to do a merge instead someday
-  $stored_para->setAllBehaviorSettings($local_settings);
+  // This replaces all stored settings; they are not merged. The change is not
+  // saved, but lasts until the end of the request.
+  $stored->setAllBehaviorSettings($entity->getAllBehaviorSettings());
 }
 
-function isApplicable(EntityInterface $entity) {
-  return $entity->getEntityTypeId() == 'paragraph'
-    && $entity->getType() == 'from_library'
-    && array_key_exists('yse_libraryitem_override', $entity->getParagraphType()->getEnabledBehaviorPlugins())
-    && $entity->hasField('field_reusable_paragraph')
-    && $entity->field_reusable_paragraph->entity
-    && $entity->field_reusable_paragraph->entity->paragraphs->entity;
+/**
+ * Returns the stored paragraph whose settings a paragraph overrides.
+ *
+ * @param \Drupal\paragraphs\ParagraphInterface $paragraph
+ *   The paragraph on the page.
+ *
+ * @return \Drupal\paragraphs\ParagraphInterface|null
+ *   The paragraph in the library item. NULL if the paragraph does not show a
+ *   library item, or the behavior is not enabled for it.
+ */
+function _yse_libraryitem_override_stored_paragraph(ParagraphInterface $paragraph): ?ParagraphInterface {
+  if ($paragraph->bundle() !== 'from_library'
+    || !$paragraph->hasField('field_reusable_paragraph')
+    || !array_key_exists('yse_libraryitem_override', $paragraph->getParagraphType()->getEnabledBehaviorPlugins())) {
+    return NULL;
+  }
+  $item = $paragraph->get('field_reusable_paragraph')->entity;
+  $stored = $item instanceof LibraryItemInterface ? $item->get('paragraphs')->entity : NULL;
+  return $stored instanceof ParagraphInterface ? $stored : NULL;
 }
